@@ -97,6 +97,90 @@ function hasPosition(node: InlineNode): node is InlineNodeWithPosition {
 	);
 }
 
+const listMarkerPattern = /^(?:[-*+]|\d{1,9}[.)])[ \t]+/;
+
+function getLineStart(text: string, offset: number) {
+	return text.slice(0, offset).lastIndexOf("\n") + 1;
+}
+
+/**
+ * @returns The prefix a new line needs to stay inside the same Markdown
+ * containers as the physical line starting at `lineStart`. Blockquote
+ * markers are kept verbatim. A list marker cannot be repeated (that would
+ * start a new item), so it becomes spaces up to the content column:
+ * "- Foo." continues as "  Bar.", "10. Foo." as "    Bar.", and
+ * "> - Foo." as ">   Bar.". Indented continuation lines keep their indent
+ * verbatim.
+ */
+function getLineContinuationPrefix(text: string, lineStart: number) {
+	let containerEnd = lineStart;
+	let cursor = lineStart;
+
+	for (;;) {
+		let probe = cursor;
+
+		while (text[probe] === " " || text[probe] === "\t") {
+			probe += 1;
+		}
+
+		if (text[probe] !== ">") {
+			break;
+		}
+
+		probe += 1;
+
+		if (text[probe] === " " || text[probe] === "\t") {
+			probe += 1;
+		}
+
+		containerEnd = probe;
+		cursor = probe;
+	}
+
+	let contentStart = containerEnd;
+
+	while (text[contentStart] === " " || text[contentStart] === "\t") {
+		contentStart += 1;
+	}
+
+	const marker = listMarkerPattern.exec(text.slice(contentStart));
+
+	if (marker) {
+		const contentIndent = contentStart + marker[0].length - containerEnd;
+
+		return text.slice(lineStart, containerEnd) + " ".repeat(contentIndent);
+	}
+
+	return text.slice(lineStart, contentStart);
+}
+
+/**
+ * @returns The prefix for a line created by splitting at `spaceStart`. This
+ * mirrors the container prefix of the physical line containing the split,
+ * falling back to the paragraph's first line for lazy continuation lines
+ * that carry no prefix of their own, so created lines stay at the list
+ * content indent or behind the blockquote marker instead of dropping to
+ * column zero.
+ */
+function getSplitPrefix(text: string, node: Paragraph, spaceStart: number) {
+	const prefix = getLineContinuationPrefix(
+		text,
+		getLineStart(text, spaceStart),
+	);
+
+	if (prefix !== "") {
+		return prefix;
+	}
+
+	const nodeStart = node.position?.start.offset;
+
+	if (typeof nodeStart === "number") {
+		return getLineContinuationPrefix(text, getLineStart(text, nodeStart));
+	}
+
+	return "";
+}
+
 export const one: MarkdownRuleDefinition<{
 	MessageIds: "multiple";
 	RuleOptions: [OneOptions?];
@@ -116,10 +200,18 @@ export const one: MarkdownRuleDefinition<{
 					}
 
 					reportedSpaceOffsets.add(spaceStart);
+					const prefix = getSplitPrefix(
+						context.sourceCode.text,
+						node,
+						spaceStart,
+					);
 
 					context.report({
 						fix(fixer) {
-							return fixer.replaceTextRange([spaceStart, spaceStart + 1], "\n");
+							return fixer.replaceTextRange(
+								[spaceStart, spaceStart + 1],
+								`\n${prefix}`,
+							);
 						},
 						loc: {
 							end: context.sourceCode.getLocFromIndex(spaceStart + 1),
