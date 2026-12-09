@@ -280,6 +280,27 @@ describe("no-split-sentence", () => {
 		expect(alreadySplit.output).toBe(split);
 	});
 
+	it("converges with the one rule inside containers", () => {
+		const cases: [string, string][] = [
+			[
+				"- First sentence here. Second sentence\n  wraps here.\n",
+				"- First sentence here.\n  Second sentence wraps here.\n",
+			],
+			[
+				"> First sentence here. Second sentence\n> wraps here.\n",
+				"> First sentence here.\n> Second sentence wraps here.\n",
+			],
+		];
+
+		for (const [code, expected] of cases) {
+			const result = fixBoth(code);
+
+			expect(result.messages).toHaveLength(0);
+			expect(result.output).toBe(expected);
+			expect(fixBoth(result.output).output).toBe(expected);
+		}
+	});
+
 	it("reports a tail ending before a link head and fixes it", () => {
 		const code =
 			"The outcomes are defined by\n[FR-070](https://example.com/fr-070), and [FR-071](https://example.com/fr-071).\n";
