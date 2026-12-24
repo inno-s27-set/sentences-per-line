@@ -151,6 +151,16 @@ describe("index", () => {
 			"Alpha ends.\nBeta continues.\n[Gamma](#g) starts.\nDelta follows.\n",
 		],
 		["He said; She said.\n"],
+		[
+			"- Lab exercises — [LAB-07/EX-01 · 1. Run and verify the application](sljfnla)\n",
+		],
+		["See [First. Second.][ref] here.\n\n[ref]: https://example.com\n"],
+		["See _[First. **Second.**](url)_ here.\n"],
+		["See [First. Second.](url) here.\n"],
+		[
+			"See [First. Second.](url) here. Next.",
+			"See [First. Second.](url) here.\nNext.\n",
+		],
 		["First. [link](#x) more words.\n"],
 		["Use `a. Then` mode.\n"],
 		["First sentence.  \nSecond starts here.\n"],

@@ -402,6 +402,7 @@ Abc. Def.
 	});
 
 	test.each([
+		["a wrapped link label", "See [some\ntext](url) here."],
 		["a tilde fence", "~~~js\nconst x = 1\nconst y = 2\n~~~"],
 		[
 			"a fence inside a list item",
@@ -703,6 +704,23 @@ Abc. Def.
 			"Ends with footnote.[^a] Next sentence.\n\n[^a]: Note.",
 			[[1, 24]],
 		],
+		[
+			"a numbered title after a middle dot in a link",
+			"- Lab exercises — [LAB-07/EX-01 · 1. Run and verify the application](sljfnla)",
+			[],
+		],
+		[
+			"reference link label",
+			"See [First. Second.][ref] here.\n\n[ref]: https://example.com",
+			[],
+		],
+		["formatted link label", "See *[First. **Second.**](url)* here.", []],
+		[
+			"a sentence after a link label",
+			"See [First. Second.](url) here. Next.",
+			[[1, 32]],
+		],
+		["inline link label", "See [First. Second.](url) here.", []],
 		["only a lowercase link continuation", "First. [link](#x) more words.", []],
 		["only punctuation inside a code span", "Use `a. Then` mode.", []],
 		["a heading with a link", "# Heading. [Link](#x) More text here.", []],

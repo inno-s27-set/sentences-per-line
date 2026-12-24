@@ -12,6 +12,14 @@ describe(getSentenceStartIndices, () => {
 		expect(actual).toEqual(new Set([0, 5]));
 	});
 
+	it("skips a title number but keeps a later sentence ending in a number", () => {
+		const text = "Lab · 12. Run step 1. Verify the result.";
+
+		expect(getSentenceStartIndices(text, defaultLocale)).toEqual(
+			new Set([0, text.indexOf("Verify")]),
+		);
+	});
+
 	it("returns a single start index when given one sentence", () => {
 		const actual = getSentenceStartIndices("Abc def.", defaultLocale);
 

@@ -318,19 +318,10 @@ describe("no-split-sentence", () => {
 		);
 	});
 
-	it("reports a boundary inside a wrapped link label and fixes it", () => {
+	it("ignores a wrapped link label", () => {
 		const code =
 			"See the [minimal template\nfor decisions](https://example.com) before writing.\n";
-
-		const messages = verify(code);
-
-		expect(messages).toHaveLength(1);
-
-		const result = fix(code);
-
-		expect(result.output).toBe(
-			"See the [minimal template for decisions](https://example.com) before writing.\n",
-		);
+		expect(verify(code)).toHaveLength(0);
 	});
 
 	it("reports a boundary inside a wrapped inline code span and fixes it", () => {

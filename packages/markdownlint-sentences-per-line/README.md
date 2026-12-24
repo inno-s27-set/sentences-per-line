@@ -43,7 +43,7 @@ markdownlint --rules markdownlint-sentences-per-line
 
 Sentences within Markdown table rows are left alone, as splitting a row across lines would break the table.
 
-Sentence boundaries at the edges of inline markup - directly before a link or image, directly after emphasis, or inside a link label - are detected as well.
+The rule detects sentence boundaries before and after links and ignores breaks inside link labels.
 
 ### Options
 

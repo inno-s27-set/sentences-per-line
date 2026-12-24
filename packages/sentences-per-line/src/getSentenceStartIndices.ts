@@ -12,8 +12,14 @@ export function getSentenceStartIndices(line: string, locale: string) {
 
 	const indices = new Set<number>();
 
-	for (const { index } of segmenter.segment(line)) {
-		indices.add(index);
+	// A middle dot can introduce a numbered title, e.g. "Lab · 1. Run".
+	let followsTitleNumber = false;
+	for (const { index, segment } of segmenter.segment(line)) {
+		if (!followsTitleNumber) {
+			indices.add(index);
+		}
+
+		followsTitleNumber = /·[ \t]+\d+\.[ \t]+$/.test(segment);
 	}
 
 	return indices;

@@ -44,7 +44,8 @@ The deployment finished early and the queue drained cleanly.
 
 Paragraphs whose direct AST parent is the document root, a block quote, or a list item are eligible.
 Headings, front matter, fenced code, indented code, tables, HTML blocks, and paragraphs inside other containers never produce reports.
-Inside an eligible paragraph the rule scans the paragraph's raw source lines, so boundaries adjacent to or inside inline links, code spans, and emphasis are detected as well.
+The rule checks line breaks around links and within code spans and emphasis.
+It ignores line breaks inside link labels.
 When a wrapped sentence inside a list item or block quote is joined, the continuation line's container prefix (list indent or blockquote markers) is removed along with the newline, and the text joins onto the previous line, which keeps its own prefix.
 
 A boundary is reported when the earlier line does not end with confident sentence-terminal punctuation.

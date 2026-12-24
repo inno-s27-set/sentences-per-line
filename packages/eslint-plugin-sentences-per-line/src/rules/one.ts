@@ -6,6 +6,8 @@ import {
 	getSentenceBoundaryIndices,
 } from "sentences-per-line";
 
+import { createLinkChecker } from "./createLinkChecker.ts";
+
 /**
  * Structural view of the mdast nodes visited by this rule.
  * Only the fields needed to locate inline structures in the source text
@@ -192,10 +194,11 @@ export const one: MarkdownRuleDefinition<{
 
 		return {
 			paragraph(node: Paragraph) {
+				const insideLink = createLinkChecker(node);
 				const reportedSpaceOffsets = new Set<number>();
 
 				function report(spaceStart: number) {
-					if (reportedSpaceOffsets.has(spaceStart)) {
+					if (reportedSpaceOffsets.has(spaceStart) || insideLink(spaceStart)) {
 						return;
 					}
 

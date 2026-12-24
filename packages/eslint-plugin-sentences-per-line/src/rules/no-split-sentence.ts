@@ -3,6 +3,8 @@ import type { Paragraph } from "mdast";
 import { MarkdownRuleDefinition } from "@eslint/markdown";
 import { doesEndWithIgnoredWord } from "sentences-per-line";
 
+import { createLinkChecker } from "./createLinkChecker.ts";
+
 // Abbreviations whose trailing period does not end a sentence, so a line
 // ending in one is a continuation onto the next line. The core
 // `sentences-per-line` defaults (e.g. "etc.", "vs.") are always included
@@ -145,6 +147,7 @@ export const noSplitSentence: MarkdownRuleDefinition<{
 					return;
 				}
 
+				const insideLink = createLinkChecker(node);
 				const raw = sourceCode.getText(node);
 				let lineStart = 0;
 
@@ -162,7 +165,7 @@ export const noSplitSentence: MarkdownRuleDefinition<{
 							? raw.slice(newline + 1)
 							: raw.slice(newline + 1, nextNewline);
 
-					if (!isSentenceEnded(rawTail)) {
+					if (!isSentenceEnded(rawTail) && !insideLink(base + newline)) {
 						const trimmedTail = rawTail.replace(trailingPaddingPattern, "");
 						const headLead = getHeadContentStart(head);
 						const trimmedHead = head.slice(headLead).trim();

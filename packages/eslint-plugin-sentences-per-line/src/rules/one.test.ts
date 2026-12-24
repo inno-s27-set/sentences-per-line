@@ -26,6 +26,11 @@ function fixRepeatedly(code: string) {
 ruleTester.run("one", one, {
 	invalid: [
 		{
+			code: "See [First. Second.](url) here. Next.",
+			errors: [{ messageId: "multiple" }],
+			output: "See [First. Second.](url) here.\nNext.",
+		},
+		{
 			code: "Abc. Def.",
 			errors: [
 				{
@@ -365,6 +370,10 @@ Def.
 
 		// https://github.com/JoshuaKGoldberg/sentences-per-line/issues/1364
 		"Passes here. `npm test` fails.",
+		"- Lab exercises — [LAB-07/EX-01 · 1. Run and verify the application](sljfnla)",
+		"See [First. Second.][ref] here.\n\n[ref]: https://example.com",
+		"See *[First. **Second.**](url)* here.",
+		"See [First. Second.](url) here.",
 		"First. [link](#x) more words.",
 		"Use `a. Then` mode.",
 		{

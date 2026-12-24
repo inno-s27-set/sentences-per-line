@@ -35,8 +35,11 @@ const fullyMaskedTokenTypes = new Set<string>([
 	"resource",
 ]);
 
+type LinksByLine = Map<number, markdownlint.MicromarkToken[]>;
+
 const getSkippedLineNumbers = (
 	tokens: markdownlint.MicromarkToken[],
+	links: LinksByLine,
 	skipped = new Set<number>(),
 ) => {
 	for (const token of tokens) {
@@ -44,8 +47,14 @@ const getSkippedLineNumbers = (
 			for (let line = token.startLine; line <= token.endLine; line += 1) {
 				skipped.add(line);
 			}
+		} else if (token.type === "link") {
+			for (let line = token.startLine; line <= token.endLine; line += 1) {
+				const entries = links.get(line) ?? [];
+				entries.push(token);
+				links.set(line, entries);
+			}
 		} else {
-			getSkippedLineNumbers(token.children, skipped);
+			getSkippedLineNumbers(token.children, links, skipped);
 		}
 	}
 
@@ -304,7 +313,18 @@ const getSeamSentenceBoundaries = (
 	return boundariesByLine;
 };
 
+function insideLink(links: LinksByLine, line: number, index: number) {
+	return links
+		.get(line)
+		?.some(
+			(token) =>
+				(line > token.startLine || index >= token.startColumn - 1) &&
+				(line < token.endLine || index < token.endColumn - 1),
+		);
+}
+
 const visitLine = (
+	links: LinksByLine,
 	line: string,
 	lineNumber: number,
 	onError: markdownlint.RuleOnError,
@@ -316,7 +336,7 @@ const visitLine = (
 		additionalAbbreviations,
 		locale,
 	);
-	if (start) {
+	if (start && !insideLink(links, lineNumber, start)) {
 		helpers.addError(
 			onError,
 			lineNumber,
@@ -359,6 +379,7 @@ const visitSeamBoundary = (
 };
 
 const visitLineStartingSentence = (
+	links: LinksByLine,
 	lines: readonly string[],
 	index: number,
 	onError: markdownlint.RuleOnError,
@@ -367,6 +388,7 @@ const visitLineStartingSentence = (
 	skippedLineNumbers: Set<number>,
 ) => {
 	const isContinued = (candidate: number) =>
+		!links.get(candidate + 1)?.some((token) => token.endLine > candidate + 1) &&
 		!skippedLineNumbers.has(candidate + 1) &&
 		!skippedLineNumbers.has(candidate + 2) &&
 		isSentenceContinuedOnNextLine(
@@ -409,8 +431,10 @@ export const markdownlintSentencesPerLine = {
 		const additionalAbbreviations = getAdditionalAbbreviations(params.config);
 		const locale = getLocale(params.config);
 		const singleLineSentencesLimit = getSingleLineSentencesLimit(params.config);
+		const links: LinksByLine = new Map();
 		const skippedLineNumbers = getSkippedLineNumbers(
 			params.parsers.micromark.tokens,
+			links,
 		);
 		const seamBoundariesByLine = getSeamSentenceBoundaries(
 			params.parsers.micromark.tokens,
@@ -426,6 +450,7 @@ export const markdownlintSentencesPerLine = {
 			}
 
 			const reportedSpaceIndex = visitLine(
+				links,
 				params.lines[i],
 				i + 1,
 				onError,
@@ -434,13 +459,17 @@ export const markdownlintSentencesPerLine = {
 			);
 
 			for (const spaceIndex of seamBoundariesByLine.get(i + 1) ?? []) {
-				if (spaceIndex !== reportedSpaceIndex) {
+				if (
+					spaceIndex !== reportedSpaceIndex &&
+					!insideLink(links, i + 1, spaceIndex)
+				) {
 					visitSeamBoundary(params.lines[i], i + 1, onError, spaceIndex);
 				}
 			}
 
 			if (singleLineSentencesLimit !== undefined) {
 				visitLineStartingSentence(
+					links,
 					params.lines,
 					i,
 					onError,

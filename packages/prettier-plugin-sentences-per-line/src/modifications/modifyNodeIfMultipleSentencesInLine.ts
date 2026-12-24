@@ -24,7 +24,7 @@ interface PositionedNode {
 	type: string;
 }
 
-const sentenceInitialNumber = /^\s*\d+\.$/;
+const numberWithPeriod = /^\s*\d+\.$/;
 const textLikeNodeTypes = new Set(["sentence", "text"]);
 const trailingClosingPunctuation = /[\])}"'”’*_]+$/;
 
@@ -56,10 +56,14 @@ export function modifyNodeIfMultipleSentencesInLine(
 	}
 }
 
-function collectBlankRanges(node: PositionedNode, ranges: [number, number][]) {
+function collectBlankRanges(
+	node: PositionedNode,
+	ranges: [number, number][],
+	links: [number, number][],
+) {
 	if (!hasPosition(node)) {
 		for (const child of node.children ?? []) {
-			collectBlankRanges(child, ranges);
+			collectBlankRanges(child, ranges, links);
 		}
 
 		return;
@@ -70,6 +74,9 @@ function collectBlankRanges(node: PositionedNode, ranges: [number, number][]) {
 	}
 
 	const { end, start } = node.position;
+	if (node.type === "link" || node.type === "linkReference") {
+		links.push([start.offset, end.offset]);
+	}
 	const children = Array.isArray(node.children) ? node.children : [];
 
 	if (children.length === 0) {
@@ -94,7 +101,7 @@ function collectBlankRanges(node: PositionedNode, ranges: [number, number][]) {
 			}
 		}
 
-		collectBlankRanges(child, ranges);
+		collectBlankRanges(child, ranges, links);
 	}
 
 	if (firstChildStart === undefined) {
@@ -128,7 +135,12 @@ function insertInlineStructureBreaks(
 	node: PositionedNode,
 	options: { customAbbreviations: string[]; originalText: string },
 ) {
-	if (node.type === "table" || node.type === "heading") {
+	if (
+		node.type === "table" ||
+		node.type === "heading" ||
+		node.type === "link" ||
+		node.type === "linkReference"
+	) {
 		return;
 	}
 
@@ -161,10 +173,11 @@ function insertParagraphBreaks(
 		Math.min(Math.max(nodeEnd, 0), originalText.length),
 	);
 
+	const links: [number, number][] = [];
 	const blankRanges: [number, number][] = [];
 
 	for (const child of children) {
-		collectBlankRanges(child, blankRanges);
+		collectBlankRanges(child, blankRanges, links);
 	}
 
 	const boundaryIndices = getSentenceBoundaryIndices(
@@ -178,6 +191,15 @@ function insertParagraphBreaks(
 
 	// Insert from the end so earlier splices do not shift later indices.
 	for (const spaceIndex of [...boundaryIndices].reverse()) {
+		if (
+			links.some(
+				([start, end]) =>
+					start <= nodeStart + spaceIndex && nodeStart + spaceIndex < end,
+			)
+		) {
+			continue;
+		}
+
 		let childIndex = -1;
 
 		for (let i = 0; i < children.length; i += 1) {
@@ -236,14 +258,19 @@ function modifySentenceNode(
 
 		const value = child.value.replace(trailingClosingPunctuation, "");
 
+		const previousWord = i >= 2 ? children[i - 2] : undefined;
+
+		// Numbered titles can start the text or follow a middle dot.
+		// Keep splitting ordinary sentence endings such as "Week 1."
+		if (
+			numberWithPeriod.test(value) &&
+			(i === 0 || (previousWord?.type === "word" && previousWord.value === "·"))
+		) {
+			continue;
+		}
+
 		if (
 			(value.endsWith(".") || value.endsWith("!") || value.endsWith("?")) &&
-			// Skip a sentence-initial number, e.g. the "1." of "## 1. List."
-			// or an inline enumeration at the very start of a sentence.
-			// List markers in list items are structural and never reach the
-			// word stream, so a number anywhere else - such as the "1." of
-			// "Week 1." - is a genuine sentence end that should split.
-			!(i === 0 && sentenceInitialNumber.test(value)) &&
 			!doesEndWithIgnoredWord(value, customAbbreviations)
 		) {
 			// Remove following whitespace to avoid double breaks / extra indent
@@ -284,7 +311,12 @@ function walk(
 	// Tables must keep every row on one physical line, and ATX headings end
 	// at the end of their source line, so splitting inside either would
 	// change the document structure.
-	if (node.type === "table" || node.type === "heading") {
+	if (
+		node.type === "table" ||
+		node.type === "heading" ||
+		node.type === "link" ||
+		node.type === "linkReference"
+	) {
 		return;
 	}
 
