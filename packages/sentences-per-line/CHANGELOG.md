@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.5.7](https://github.com/inno-s27-set/sentences-per-line/compare/sentences-per-line@v0.5.6...sentences-per-line@v0.5.7) (2026-12-24)
+
+
+### Features
+
+* add getSentenceBoundaryIndices and detect boundaries at inline seams ([a4504bc](https://github.com/inno-s27-set/sentences-per-line/commit/a4504bc67d5114334b660fad829f3c185fd7d3e4))
+* add opt-in singleLineSentences option for sentences spanning multiple lines ([#1279](https://github.com/inno-s27-set/sentences-per-line/issues/1279)) ([407372c](https://github.com/inno-s27-set/sentences-per-line/commit/407372c3b2e4385a7bf4ac953f52fc51017df606))
+* add options for additional abbreviations ([#1278](https://github.com/inno-s27-set/sentences-per-line/issues/1278)) ([28f5a56](https://github.com/inno-s27-set/sentences-per-line/commit/28f5a567b92d951ad398102bf0f17db31fe069fa))
+* use Intl.Segmenter to find sentence boundaries ([#1282](https://github.com/inno-s27-set/sentences-per-line/issues/1282)) ([327c318](https://github.com/inno-s27-set/sentences-per-line/commit/327c318c5aed3b528477f1c3ec83725ccef390e0))
+
+
+### Bug Fixes
+
+* detect sentences ending with ! and ? ([#1175](https://github.com/inno-s27-set/sentences-per-line/issues/1175)) ([6c78cf5](https://github.com/inno-s27-set/sentences-per-line/commit/6c78cf57c98cb4dbe950cee1dd59834dc73fe27d))
+* don't split sentences inside Markdown table rows ([#1283](https://github.com/inno-s27-set/sentences-per-line/issues/1283)) ([5561ccf](https://github.com/inno-s27-set/sentences-per-line/commit/5561ccfb15487641ae902068d5f303a872bddcca))
+* hoist trailing closing punctuation RegExp out of the loop ([#1345](https://github.com/inno-s27-set/sentences-per-line/issues/1345)) ([6518f05](https://github.com/inno-s27-set/sentences-per-line/commit/6518f05f19c3f9bccfe81cace2f524d6d50a121f))
+* ignore sentence breaks inside Markdown links and after numbered title markers ([282b632](https://github.com/inno-s27-set/sentences-per-line/commit/282b632de1333152b7165ab5d8c7da69bfd0f327))
+
 ## [0.5.6](https://github.com/JoshuaKGoldberg/sentences-per-line/compare/sentences-per-line@v0.5.5...sentences-per-line@v0.5.6) (2026-09-21)
 
 

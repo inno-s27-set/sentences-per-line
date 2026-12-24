@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.6](https://github.com/inno-s27-set/sentences-per-line/compare/prettier-plugin-sentences-per-line@v0.2.5...prettier-plugin-sentences-per-line@v0.2.6) (2026-12-24)
+
+
+### Features
+
+* add getSentenceBoundaryIndices and detect boundaries at inline seams ([a4504bc](https://github.com/inno-s27-set/sentences-per-line/commit/a4504bc67d5114334b660fad829f3c185fd7d3e4))
+
+
+### Bug Fixes
+
+* detect sentences ending with ! and ? ([#1175](https://github.com/inno-s27-set/sentences-per-line/issues/1175)) ([6c78cf5](https://github.com/inno-s27-set/sentences-per-line/commit/6c78cf57c98cb4dbe950cee1dd59834dc73fe27d))
+* don't split sentences inside Markdown table rows ([#1283](https://github.com/inno-s27-set/sentences-per-line/issues/1283)) ([5561ccf](https://github.com/inno-s27-set/sentences-per-line/commit/5561ccfb15487641ae902068d5f303a872bddcca))
+* hoist trailing closing punctuation RegExp out of the loop ([#1345](https://github.com/inno-s27-set/sentences-per-line/issues/1345)) ([6518f05](https://github.com/inno-s27-set/sentences-per-line/commit/6518f05f19c3f9bccfe81cace2f524d6d50a121f))
+* ignore sentence breaks inside Markdown links and after numbered title markers ([282b632](https://github.com/inno-s27-set/sentences-per-line/commit/282b632de1333152b7165ab5d8c7da69bfd0f327))
+* **prettier-plugin-sentences-per-line:** fix position error when dealing with github flavoured markdown ([#939](https://github.com/inno-s27-set/sentences-per-line/issues/939)) ([26be2c6](https://github.com/inno-s27-set/sentences-per-line/commit/26be2c65c005d87ec0e15e89264a00b6ce075ee2))
+
 ## [0.2.5](https://github.com/JoshuaKGoldberg/sentences-per-line/compare/prettier-plugin-sentences-per-line@v0.2.4...prettier-plugin-sentences-per-line@v0.2.5) (2026-09-21)
 
 
